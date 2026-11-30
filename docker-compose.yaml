@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: order_delivery_mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: order_delivery
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql
+      - ./migrations/002_seed.sql:/docker-entrypoint-initdb.d/002_seed.sql
+    # ❌ No healthcheck
+    # ❌ No restart policy
+    # ❌ No command flags (utf8mb4, sql_mode strict)
+
+  app:
+    build: .
+    container_name: order_delivery_app
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: order_delivery
+    depends_on:
+      - mysql
+    # ❌ No healthcheck
+    # ❌ No restart policy
+
+volumes:
+  mysql_data:
